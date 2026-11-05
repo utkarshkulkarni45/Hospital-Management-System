@@ -1,0 +1,10 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+.git/
+.github/
+.env
+.env.*
+!.env.example
+*.log
+src/test/
+*.md

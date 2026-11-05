@@ -1,0 +1,15 @@
+# Production runs on MySQL, not the in-memory H2 that dev uses.
+# The schema still comes from the same Flyway migrations; Hibernate only validates it.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/hms}
+    username: ${DB_USERNAME:hms}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+app:
+  jwt:
+    # No fallback here on purpose: JwtService refuses to start without a secret when
+    # the prod profile is active, so a deployment that forgot it fails at boot rather
+    # than silently signing tokens with a throwaway key.
+    secret: ${JWT_SECRET:}
