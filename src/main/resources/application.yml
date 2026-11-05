@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: hospital-management-system
+  profiles:
+    default: dev
+  datasource:
+    # In-memory H2 so the project runs with zero database setup; prod uses MySQL.
+    url: jdbc:h2:mem:hms;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    # Flyway owns the schema; Hibernate only validates that the entities match it.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  h2:
+    console:
+      enabled: false
+
+server:
+  port: ${PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  # All slot math uses the hospital's wall clock, not the server's default zone.
+  zone-id: ${APP_ZONE_ID:Asia/Kolkata}
+  booking:
+    # A visit is charged this much per consultation minute unless the doctor overrides it.
+    default-consultation-fee: 500
+  jwt:
+    secret: ${JWT_SECRET:}
+    access-token-minutes: 15
+    refresh-token-days: 7
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
