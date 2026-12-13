@@ -19,6 +19,7 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -62,6 +63,12 @@ public class Invoice extends Auditable {
     @Column(name = "payment_method", length = 20)
     private PaymentMethod paymentMethod;
 
+    /**
+     * Batch fetched rather than join fetched: it is a collection, and a fetch join
+     * would force Hibernate to paginate invoices in memory. One extra select per
+     * page of up to 50 invoices replaces one select per invoice.
+     */
+    @BatchSize(size = 50)
     @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<InvoiceItem> items = new ArrayList<>();
 

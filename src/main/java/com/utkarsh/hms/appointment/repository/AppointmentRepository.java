@@ -5,6 +5,8 @@ import com.utkarsh.hms.appointment.entity.AppointmentStatus;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
@@ -38,8 +40,20 @@ public interface AppointmentRepository
     @Query("select a from Appointment a where a.id = :id")
     Optional<Appointment> findByIdWithLock(@Param("id") Long id);
 
+    /**
+     * The day sheet and the paged feed both map doctor and patient names, so both
+     * are fetched with the rows instead of one select per distinct doctor and
+     * patient. {@code open-in-view: false} would otherwise turn that into a lazy
+     * load on the mapping path.
+     */
+    @EntityGraph(attributePaths = {"doctor", "patient"})
     List<Appointment> findByDoctorIdAndSlotStartBetweenAndStatusOrderBySlotStartAsc(
             Long doctorId, LocalDateTime from, LocalDateTime to, AppointmentStatus status);
+
+    /** Same fetch graph for the filtered, sorted page behind {@code GET /api/appointments}. */
+    @Override
+    @EntityGraph(attributePaths = {"doctor", "patient"})
+    Page<Appointment> findAll(Specification<Appointment> spec, Pageable pageable);
 
     Optional<Appointment> findByDoctorIdAndSlotStartAndStatus(
             Long doctorId, LocalDateTime slotStart, AppointmentStatus status);
